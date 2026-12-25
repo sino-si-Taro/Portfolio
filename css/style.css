@@ -1,0 +1,265 @@
+:root {
+  --ink: #122d49;
+  color: var(--ink);
+  font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: linear-gradient(#80ceff, #dcf8ff 68%) fixed }
+#world { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated }
+a { color: inherit; text-decoration: none; font-weight: 650 }
+:focus-visible { outline: 3px solid #b33d11; outline-offset: 5px }
+header, nav, .brand, .actions, .location, .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+header {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  padding: 26px 6%;
+  justify-content: space-between;
+  background: linear-gradient(#81cfff 76%, transparent);
+}
+.brand { font-size: 28px; letter-spacing: -1.5px; font-weight: 900; gap: 10px }
+.brand svg { width: 39px }
+nav { position: absolute; left: 50%; transform: translateX(-50%); gap: 3vw }
+nav a:hover, nav [aria-current] { text-decoration: underline 3px; text-underline-offset: 8px }
+.button {
+  background: #f8feff;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 11px 23px;
+  box-shadow: 0 4px var(--ink);
+  gap: 10px;
+}
+.button:hover { transform: translateY(-2px) }
+.dark { color: white; background: var(--ink); box-shadow: 0 4px #061b31 }
+header .button { padding: 8px 18px; font-size: 15px }
+.button span { font: bold 21px/1 Arial }
+.button svg, .location svg { width: 20px }
+section {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 112px 5vw 20svh;
+}
+#home { text-align: center; padding: max(130px,21svh) 3vw 0; align-content: start }
+h1, h2 { letter-spacing: -.055em; line-height: 1.08; margin: 0 0 16px; font-weight: 800 }
+h1 { font-size: clamp(42px,6.7vw,104px) }
+strong { font-size: clamp(17px,1.8vw,26px); letter-spacing: -.025em }
+.location { gap: 6px; margin: 7px 0 28px; font-size: clamp(16px,1.35vw,20px) }
+.actions { gap: 16px }
+/* The posts extend below the sign face, down to the roadside. */
+.billboard {
+  position: relative;
+  width: min(100%,600px);
+  --inset: clamp(16px,2.3vw,30px);
+  background: #fffae9;
+  border: 7px solid #ab6940;
+  outline: 3px solid #142f40;
+  border-radius: 6px;
+  box-shadow: 0 6px #6b412e, 0 9px #142f40, inset 0 0 0 3px #e6b467;
+  padding: 0 var(--inset) clamp(16px,2vw,26px);
+  transform-origin: center bottom;
+}
+.post {
+  position: absolute;
+  top: calc(100% + 15px);
+  height: clamp(68px,15svh,160px);
+  width: 0;
+  pointer-events: none;
+}
+.post:first-of-type { left: 14% }
+.post:nth-of-type(2) { right: 14% }
+.post::before {
+  content: "";
+  position: absolute;
+  transform: translateX(-50%);
+  width: clamp(12px,2vw,22px);
+  box-sizing: border-box;
+  height: 100%;
+  background: linear-gradient(to right,#bf8050 65%,#895134 65%);
+  border: 3px solid #233d45;
+  border-top: 0;
+}
+/* Painted nameplates have a unique pixel icon visible from down the trail. */
+.billboard h2 {
+  display: flex;
+  align-items: center;
+  gap: .36em;
+  margin: 0 calc(-1 * var(--inset)) 14px;
+  padding: .34em var(--inset);
+  font-size: clamp(24px,4vw,39px);
+  letter-spacing: -.035em;
+  color: #fff9e7;
+  background: #184b48;
+  box-shadow: inset 0 3px #377063, inset 0 -3px #0f3537;
+  border-bottom: 4px solid #efb95d;
+}
+.billboard h2 svg {
+  width: 1.12em;
+  flex: none;
+  filter: drop-shadow(0 2px #102f35);
+}
+.billboard h3 {
+  margin: 0;
+  font-size: clamp(17px,1.6vw,21px);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+.billboard h3 ~ h3 {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 2px dashed #decc9e;
+}
+.billboard p { margin: 5px 0 0; line-height: 1.4 }
+.billboard a {
+  display: inline-block;
+  margin-top: 5px;
+  color: #086052;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.billboard a:hover { color: #954219 }
+#education p { color: #425868 }
+#contact article > a:first-of-type { font-size: clamp(15px,2vw,20px); margin-top: 0 }
+#contact article > a:last-child { margin-top: 15px }
+@media (max-width: 500px) {
+  .billboard { font-size: 15px }
+  .billboard h2 { padding-block: 11px; margin-bottom: 12px }
+  .billboard h3 ~ h3 { margin-top: 10px; padding-top: 10px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .billboard:not(:has(:focus-visible)) {
+    opacity: var(--visibility,1);
+    transform: translate(var(--side,0px),var(--lift,0px))
+      scale(var(--scale,1));
+  }
+}
+@media (max-width: 830px) {
+  header { padding: 14px 5% 55px; background: linear-gradient(#81cfff 90%, transparent) }
+  nav { bottom: 18px; font-size: 14px; gap: 4vw }
+  .brand { font-size: 23px }
+  .button { padding: 9px 14px; font-size: 14px }
+  #home { padding-top: max(126px,20svh) }
+  h1 { font-size: clamp(40px,10vw,58px); max-width: 10em; margin-inline: auto; text-wrap: balance }
+  strong { font-size: clamp(14px,4vw,18px) }
+}
+@media (max-width: 380px) { nav { font-size: 12px } .actions { gap: 8px } }
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto } }
+
+/* Reserve the lower part of the viewport for the trail. */
+.portrait {
+  display: block;
+  width: clamp(76px,12svh,124px);
+  height: auto;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  border: 4px solid white;
+  box-shadow: 0 3px 0 var(--ink);
+}
+#home { padding-top: max(110px,14svh) }
+h1 { font-size: clamp(38px,min(6.6vw,10svh),100px); margin-bottom: 10px }
+@media (max-width: 600px) {
+  h1 { font-size: clamp(36px,10vw,52px) }
+  #home { padding-top: max(115px,16svh) }
+}
+@media (max-height: 760px) {
+  .portrait { width: 70px; margin-bottom: 10px }
+  .location { margin: 4px 0 16px }
+  h1 { font-size: min(8svh,9vw) }
+}
+@media (max-height: 650px) {
+  #home { background: linear-gradient(#a6e1ff 65%,transparent); padding-bottom: 110px }
+  h1 { font-size: 32px }
+}
+
+
+/* The sections define the trail length. Transformed signs and their posts
+   can extend past either edge without adding to the document scroll range. */
+main { overflow: clip }
+html { overscroll-behavior-y: none }
+
+/* Stack the contact sign above the cottage when there is no room beside it. */
+@media (max-width: 1100px), (prefers-reduced-motion: reduce) {
+  #contact { align-content: start; padding-top: max(125px,19svh) }
+  #contact .post { height: 26svh }
+  #contact .billboard { width: min(100%,480px) }
+}
+
+
+/* Interleave scenery with the signs without intercepting links or gestures. */
+.tree-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+#home { z-index: 12 }
+
+/* The guide stands level with the signposts. The two dots point to the head. */
+.guide {
+  position: absolute;
+  right: calc(14% + 20px);
+  bottom: calc(-1 * clamp(68px,15svh,160px) - 19px);
+  width: clamp(42px,9.6svh,96px);
+  pointer-events: none;
+}
+.guide img { display: block; width: 120.833%; height: auto; position: relative }
+.guide::before {
+  content: "";
+  position: absolute;
+  inset: auto 6% 0 -4%;
+  height: 10%;
+  border-radius: 50%;
+  background: #173a3854;
+}
+.thought {
+  position: absolute;
+  left: calc(100% + 130px);
+  bottom: 12%;
+  width: 250px;
+  padding: 16px 18px;
+  background: #fffef8;
+  border: 3px solid var(--ink);
+  border-radius: 32px;
+  box-shadow: 0 4px 0 #122d4933;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  opacity: var(--thought,0);
+  transform: scale(calc(.8 + var(--thought,0)*.2));
+  transform-origin: 15% 100%;
+}
+.thought::after,.thought::before {
+  content: "";
+  position: absolute;
+  bottom: 38%;
+  left: -46px;
+  width: 16px;
+  height: 14px;
+  background: #fffef8;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.thought::after { bottom: 29%; left: -86px; width: 9px; height: 9px }
+@media (max-width: 960px) {
+  .guide { left: 1%; right: auto; width: clamp(48px,9svh,68px) }
+  .thought {
+    bottom: 5%;
+    left: calc(100% + 22px);
+    width: min(61vw,280px);
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 23px;
+    transform-origin: left center;
+  }
+  .thought::before { left: -16px; bottom: 75%; width: 10px; height: 10px }
+  .thought::after { left: -24px; bottom: 84%; width: 5px; height: 5px }
+}
