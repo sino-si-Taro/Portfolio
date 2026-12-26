@@ -89,12 +89,8 @@ function plane() {
   rect(5,4,2,2,navy);
 }
 
+let flightFloor, flightCeiling;
 function skyTraffic() {
-  const flight = (seconds/35 + .73) % 1;
-  const altitude = Math.max(height*.185, 54);
-  sprite(plane,flight*(width+50)-25,altitude + Math.sin(seconds*.45)*3,
-    Math.min(1.05,width/265));
-
   for (let i=0; i<3; i++) {
     const x = width+35 - ((seconds/24 + .82)%1)*(width+70) + i*14;
     const y = height*(width<300 ? .59 : .225) + Math.sin(seconds*.7+i)*3 - i*5;
@@ -166,6 +162,9 @@ function sky() {
   sprite(cloud,width*.92 + Math.sin(seconds*.15 + 2)*width*.045,height*.24,scale*.84);
   skyTraffic();
   mountains();
+  // Cross the gap below the introduction, then use the sky under the nav.
+  const altitude = Math.max(flightCeiling,flightFloor-scrollY/pixel);
+  flyPlanes(altitude);
 }
 
 // Distant peaks move less than the foreground when the camera turns.
@@ -589,7 +588,9 @@ function resize() {
   // Allow space for the portrait and buttons even on short displays.
   const actions = document.querySelector(".actions");
   const introBottom = actions.getBoundingClientRect().bottom + scrollY;
-  const clearance = 14;
+  flightCeiling = document.querySelector('header').getBoundingClientRect().bottom/pixel + 10;
+  flightFloor = introBottom/pixel + 14;
+  const clearance = 24;
   horizon = Math.round(Math.min(height*.72, Math.max(height*.65, introBottom/pixel + clearance)));
   // Leave ground below the outside foot even on a wide, short viewport.
   radius = Math.max(width*1.08,height*.62,width*width*.39/(height-horizon));
