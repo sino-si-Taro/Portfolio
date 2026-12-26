@@ -17,6 +17,8 @@ const treeLayers = Array.from(document.querySelectorAll('.billboard'), (_,index)
 let signDepths = [];
 // Short landscape screens reserve one side for the sign and one for scenery.
 const compact = matchMedia('(orientation: landscape) and (max-height: 540px)');
+const fixedSigns = matchMedia('(orientation: portrait) and (prefers-reduced-motion: no-preference)');
+let trailHeight = innerHeight;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ink = '#183b46';
 let cameraTurn = 0, walkingDistance = 0, center;
@@ -379,7 +381,7 @@ const contactStop = document.querySelector('#contact');
 // Start on the far side of the crest and approach the last bend on the
 // left verge. Keep the front step and the end of the path at one point.
 function cottagePosition() {
-  const position = contactStop.getBoundingClientRect().top / innerHeight;
+  const position = (contactStop.offsetTop-scrollY) / trailHeight;
   if (position >= .77) return null;
   const stacked = innerWidth <= 1100 || reduced.matches;
   const rise = reduced.matches ? 1 : depthGrowth(Math.min(1,(.77-position)/.29));
@@ -437,7 +439,7 @@ function groundAt(screenX, distance) {
   const dx = screenX/pixel - center;
   const longitude = Math.asin(Math.max(-1, Math.min(1,dx/radius)));
   const [,y] = project(longitude,distance-angle);
-  return Math.ceil(y)*pixel;
+  return y*pixel;
 }
 
 function draw() {
@@ -558,12 +560,21 @@ function paintPines(visible,near) {
   ctx = terrainContext;
 }
 
+// Measure the stable viewport independently of the collapsible browser bar.
+// Paint to the large viewport so newly exposed pixels still show terrain.
+const viewportProbe = document.createElement('div');
+viewportProbe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:100svh;height:100lvh';
+document.body.append(viewportProbe);
 function resize() {
+  trailHeight = fixedSigns.matches ? viewportProbe.offsetWidth || innerHeight : innerHeight;
+  const sceneHeight = fixedSigns.matches ? viewportProbe.offsetHeight || innerHeight : innerHeight;
+  if (width && canvas.dataset.viewport === [innerWidth,sceneHeight,trailHeight,devicePixelRatio].join()) return;
+  canvas.dataset.viewport = [innerWidth,sceneHeight,trailHeight,devicePixelRatio].join();
   // Each canvas pixel covers an integer number of physical display pixels.
   const ratio = devicePixelRatio || 1;
   pixel = Math.round(Math.max(2,innerWidth/500)*ratio)/ratio;
   width = canvas.width = Math.ceil(innerWidth/pixel);
-  height = canvas.height = Math.ceil(innerHeight/pixel);
+  height = canvas.height = Math.ceil(sceneHeight/pixel);
   canvas.style.width = width*pixel + "px";
   canvas.style.height = height*pixel + "px";
   for (const layer of treeLayers) {
@@ -596,6 +607,8 @@ function animate(time) {
     return;
   }
   if (dirty || time - previous >= 65) {
+    // Sample scroll once per frame for both HTML and canvas layers.
+    if (dirty && typeof revealStops === 'function') revealStops();
     seconds = time / 1000;
     previous = time;
     dirty = false;
@@ -617,6 +630,7 @@ addEventListener('scroll', () => {
   if (reduced.matches) draw();
 }, {passive:true});
 addEventListener('resize',resize);
+fixedSigns.addEventListener('change',resize);
 document.addEventListener('visibilitychange',updateMotion);
 reduced.addEventListener('change',updateMotion);
 resize();

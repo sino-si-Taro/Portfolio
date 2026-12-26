@@ -34,3 +34,5 @@ The Projects guide uses assets/guide.svg. Edit the thought in index.html and its
 ## Mobile layout
 
 Phone and tablet styles are in css/mobile.css. Short landscape displays keep the signs in normal document flow for touch scrolling. Portrait displays use the animated approach. Browser zoom remains enabled.
+
+In portrait mode the sign stage shares the canvas animation frame. The stable viewport height determines scroll distances, and the sign posts account for the full bend when calculating ground clearance.

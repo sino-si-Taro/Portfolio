@@ -18,6 +18,13 @@ updateLocation();
 // Each stop has an approach, a still reading interval and a departure.
 // Scrolling backwards retraces the same camera movement.
 const stops = sections.slice(1);
+const signStages = stops.map(section => {
+  const stage = document.createElement('div');
+  stage.className = 'sign-stage';
+  stage.append(section.querySelector('.billboard'));
+  section.append(stage);
+  return stage;
+});
 function smooth(value) {
   const t = Math.max(0, Math.min(1,value));
   return t*t*(3-2*t);
@@ -33,10 +40,10 @@ function rampDistance(x, duration) {
 }
 
 function distanceAlongTrail(y = scrollY) {
-  const scroll = Math.max(0,y)/innerHeight;
+  const scroll = Math.max(0,y)/trailHeight;
   let distance = scroll;
   for (const section of stops) {
-    const relative = scroll-section.offsetTop/innerHeight;
+    const relative = scroll-section.offsetTop/trailHeight;
     // Ease down to a quarter pace while the sign is in reading position.
     const slowing = rampDistance(relative+.41,.25);
     const leaving = rampDistance(relative-.10,.23);
@@ -60,7 +67,7 @@ function crestMask(top, clearance) {
 // Lay out each sign relative to the road before turning the camera.
 // The same pan then moves the sign, grass, trees and road together.
 function revealStops() {
-  const screen = innerHeight;
+  const screen = trailHeight;
   const visible = [];
   walkingDistance = distanceAlongTrail();
   cameraTurn = 0;
@@ -69,7 +76,9 @@ function revealStops() {
 
   for (const [index,section] of stops.entries()) {
     const board = section.querySelector('article');
-    const top = section.getBoundingClientRect().top;
+    const stage = signStages[index];
+    const top = section.offsetTop-scrollY;
+    const origin = fixedSigns.matches ? 0 : top;
     const position = top/screen;
     const bottom = board.offsetTop+board.offsetHeight;
     const overflow = Math.max(0,bottom/screen-.9);
@@ -82,7 +91,10 @@ function revealStops() {
       board.style.setProperty('--thought',reduced.matches || compact.matches ? 1 : close);
     }
     const active = compact.matches || (position < .83 && passed < 1);
-    section.style.clipPath = 'none';
+    if (fixedSigns.matches) section.style.clipPath = '';
+    else stage.style.clipPath = '';
+    const mask = fixedSigns.matches ? stage : section;
+    if (!active || position<=.4 || compact.matches || reduced.matches) mask.style.clipPath = 'none';
     board.style.setProperty('--visibility',active ? 1 : 0);
     board.style.pointerEvents = !compact.matches && !reduced.matches && (!active || position>.48) ? 'none' : '';
     if (compact.matches || reduced.matches) {
@@ -113,6 +125,7 @@ function revealStops() {
     const trailBase = groundY*pixel-postHeight-readScroll;
     const level = contact ? base : buried+(trailBase-buried)*uncover;
 
+    const gap = Math.max(18,innerWidth*(contact ? .13 : .042));
     function seatSign(foot,supportOffset) {
       let anchor = 0;
       for (let step=0;step<8;step++) {
@@ -121,10 +134,17 @@ function revealStops() {
         // The full face grows outward, leaving the walking lane clear.
         if (!stacked) {
           const edge = trailEdge(t,side,house)-center;
-          const gap = Math.max(18,innerWidth*(contact ? .13 : .042));
           anchor = edge*pixel + side*(gap+supportOffset);
         }
-        const outside = center*pixel+Math.abs(anchor)+supportOffset;
+        // Reserve room for the whole bend so small changes in the road
+        // direction cannot lift the board during the reading interval.
+        let clearance = Math.abs(anchor);
+        if (fixedSigns.matches && !contact) {
+          const bend = Math.max(0,(t-.09)/.91);
+          const sway = Math.min(width*.065,(height-horizon)*.4)*Math.sin(Math.PI*bend)**2;
+          clearance = (trailHalfWidth(t)+2+sway)*pixel + gap + supportOffset;
+        }
+        const outside = center*pixel + clearance + supportOffset;
         const ground = groundAt(outside,0)+3*pixel;
         if (foot>=ground || foot>screen) break;
         foot = ground;
@@ -139,33 +159,50 @@ function revealStops() {
     const readingX = stacked ? 0 : side*Math.min(room,innerWidth*(contact ? .21 : .17));
     const pan = (readingAnchor-readingX)*approach*(1-passed);
     cameraTurn += pan/(width*pixel*.19);
-    visible.push({section,board,position,top,anchor,scale,lift:foot-postHeight-top-bottom});
+    visible.push({mask,board,position,origin,anchor,scale,lift:foot-postHeight-origin-bottom,foot,postOffset});
   }
 
   updateCamera();
-  for (const {section,board,position,top,anchor,scale,lift,staticSign} of visible) {
+  for (const {mask,board,position,origin,anchor,scale,lift,staticSign} of visible) {
     if (staticSign) continue;
     board.style.setProperty('--lift',lift+'px');
     board.style.setProperty('--side',(center*pixel+anchor-innerWidth/2)+'px');
     board.style.setProperty('--scale',scale);
     if (position>.4 && !board.matches(':focus-within')) {
-      section.style.clipPath = crestMask(top,screen*smooth((.57-position)/.17)*.35);
+      mask.style.clipPath = crestMask(origin,screen*smooth((.57-position)/.17)*.35);
     }
   }
   // Use the transformed feet so the shadows stay attached at every zoom.
   postShadows.length = 0;
-  for (const {board,position,scale} of visible) {
+  for (const {board,position,scale,staticSign,anchor,foot,postOffset} of visible) {
     if (position>.54) continue;
-    for (const post of board.querySelectorAll('.post')) {
-      const foot = post.getBoundingClientRect();
-      const size = Math.min(22,Math.max(12,innerWidth*.02))*scale/pixel;
-      postShadows.push({x:foot.x/pixel,y:foot.bottom/pixel,size});
+    const size = Math.min(22,Math.max(12,innerWidth*.02))*scale/pixel;
+    if (staticSign) {
+      for (const post of board.querySelectorAll('.post')) {
+        const rect = post.getBoundingClientRect();
+        postShadows.push({x:rect.x/pixel,y:rect.bottom/pixel,size});
+      }
+    } else {
+      // Reuse projected feet instead of forcing layout after writing transforms.
+      for (const side of [-1,1]) {
+        postShadows.push({x:center+(anchor+side*postOffset)/pixel,y:foot/pixel,size});
+      }
     }
   }
-  dirty = true;
 }
 
-addEventListener('scroll',revealStops,{passive:true});
+// The fixed portrait stage stays in the tab order. Bring its anchor into
+// view when a keyboard user focuses a link on a different sign.
+document.addEventListener('focusin', event => {
+  const section = event.target.closest('section');
+  if (fixedSigns.matches && section && event.target.matches(':focus-visible') &&
+      Math.abs(section.offsetTop-scrollY)>trailHeight*.45) {
+    section.scrollIntoView({behavior:'instant'});
+  }
+});
+addEventListener('scroll', () => {
+  if (reduced.matches) revealStops();
+}, {passive:true});
 // Resolve each stop's planting latitude once per layout. A sign does
 // not swap layers when its face grows or moves out of the viewport.
 function layoutTrail() {
@@ -181,10 +218,12 @@ function layoutTrail() {
     plantPines();
   }
   revealStops();
+  dirty = true;
 }
 
 addEventListener('resize',layoutTrail);
+fixedSigns.addEventListener('change',layoutTrail);
 reduced.addEventListener('change',revealStops);
-const observer = new ResizeObserver(revealStops);
+const observer = new ResizeObserver(() => { dirty = true; if (reduced.matches) revealStops(); });
 stops.forEach(section => observer.observe(section.querySelector('article')));
 layoutTrail();

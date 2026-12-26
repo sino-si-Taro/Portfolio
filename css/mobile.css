@@ -132,3 +132,27 @@
   #projects p { margin-top: 0; grid-row: 4 }
   .guide { width: 48px; bottom: -10svh }
 }
+
+/* Native scrolling moves the section anchors. In portrait, keep the sign
+   on the same fixed plane as the canvas to avoid a second scroll offset. */
+.sign-stage { display: contents }
+@media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  section { min-height: 100svh }
+  #contact { min-height: 100dvh }
+  .sign-stage {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    justify-items: center;
+    align-content: inherit;
+    padding: inherit;
+    pointer-events: none;
+  }
+  .sign-stage .billboard {
+    pointer-events: auto;
+    will-change: transform, opacity;
+    transform: translate3d(var(--side,0px),var(--lift,0px),0) scale(var(--scale,1));
+  }
+}
