@@ -249,7 +249,7 @@ html { overscroll-behavior-y: none }
   border-radius: 50%;
 }
 .thought::after { bottom: 29%; left: -86px; width: 9px; height: 9px }
-@media (max-width: 960px) {
+@media (max-width: 1220px) {
   .guide { left: 1%; right: auto; width: clamp(48px,9svh,68px) }
   .thought {
     bottom: 5%;

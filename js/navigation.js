@@ -91,7 +91,7 @@ function revealStops() {
     }
     if (!active) continue;
 
-    const side = index%2 ? 1 : -1;
+    const side = 1;
     const stacked = contact && innerWidth <= 1100;
     const scale = .18+.82*approach+.18*passed;
     const post = board.querySelector('.post');
@@ -103,30 +103,41 @@ function revealStops() {
     const buried = horizon*pixel+(1-face)*(board.offsetHeight*.2+30);
     const base = buried+(bottom-readScroll-buried)*uncover;
     const exit = screen+board.offsetHeight*1.18+18;
-    // The camera follows the planted sign, not its off-screen exit.
-    // Use the same ground projection for both positions.
-    const gap = Math.max(18,innerWidth*(contact ? .13 : .042));
-    function seatSign(foot, supportOffset) {
+    // Project the feet onto the same curved surface as the pines.
+    // As the camera climbs, uncover the face before the posts.
+    const postDepth = Math.max(0, Math.min(height-horizon,
+      (bottom + 8 + post.offsetHeight)/pixel-horizon));
+    const readingAngle = Math.acos(1-postDepth/radius);
+    const latitude = readingAngle*approach-angle;
+    const [,groundY] = project(0,latitude);
+    const trailBase = groundY*pixel-postHeight-readScroll;
+    const level = contact ? base : buried+(trailBase-buried)*uncover;
+
+    function seatSign(foot,supportOffset) {
       let anchor = 0;
       for (let step=0;step<8;step++) {
         const t = Math.max(0,Math.min(1,(foot/pixel-horizon)/(height-horizon)));
-        if (!stacked) {
-          const edge = trailEdge(t,side,house)-center;
-          anchor = edge*pixel + side*(gap+supportOffset);
+        const lat = Math.acos(1-t*(height-horizon)/radius)-angle;
+        if (!contact) {
+          // Straddle the trail at the supports, including through bends.
+          anchor = (pathAt(lat,t,house)-center)*pixel;
+        } else if (!stacked) {
+          // Keep the final doorway clear.
+          anchor = (trailEdge(t,side,house)-center)*pixel + innerWidth*.13+supportOffset;
         }
-        const outside = center*pixel + Math.abs(anchor)+supportOffset;
+        const outside = center*pixel+Math.abs(anchor)+supportOffset;
         const ground = groundAt(outside,0)+3*pixel;
         if (foot>=ground || foot>screen) break;
         foot = ground;
       }
       return {foot,anchor};
     }
-    const {foot,anchor} = seatSign(base+(exit-base)*passed+postHeight,postOffset);
+    const {foot,anchor} = seatSign(level+(exit-level)*passed+postHeight,postOffset);
     const readingAnchor = passed === 0 ? anchor :
-      seatSign(base+postHeight/scale,postOffset/scale).anchor;
+      seatSign(level+postHeight/scale,postOffset/scale).anchor;
 
     const room = Math.max(0,(innerWidth-board.offsetWidth)/2-22);
-    const readingX = stacked ? 0 : side*Math.min(room,innerWidth*(contact ? .21 : .17));
+    const readingX = contact && !stacked ? Math.min(room,innerWidth*.21) : 0;
     const pan = (readingAnchor-readingX)*approach*(1-passed);
     cameraTurn += pan/(width*pixel*.19);
     visible.push({section,board,position,top,anchor,scale,lift:foot-postHeight-top-bottom});
