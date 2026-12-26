@@ -137,7 +137,6 @@ function grassPosition(i,house) {
 const foliage = new Image();
 foliage.onload = () => draw();
 foliage.src = 'assets/landscape.png';
-const trees = [[35,390,26,34], [67,342,26,34], [35,342,26,34]];
 const tufts = [[19,166,10,4], [36,164,8,7], [68,180,9,8]];
 
 // Shear around the bottom center so only the tips move in the wind.
@@ -319,13 +318,6 @@ function trailCenter(lat,t) {
 // Pixel sprites are drawn from bottom center so their feet stay on the sphere.
 function tree(phase) {
   const wind = Math.sin(seconds*1.65 + phase) * 2.3;
-  if (foliage.naturalWidth) {
-    const variant = fraction(phase+17);
-    const tile = trees[variant < .2 ? 2 : variant < .55 ? 1 : 0];
-    drawPlant(tile,originX,originY,zoom*1.2,wind*zoom);
-    return;
-  }
-  // Keep the original pines as a fallback while the sheet loads.
   rect(-4,-1,9,2,ink);
   rect(-3,-16,7,16,ink);
   rect(-2,-14,4,13,'#955234');
