@@ -6,6 +6,7 @@ Open index.html directly, or run `python3 -m http.server 8000` in this folder an
 - Replace assets/profile.jpg with another square portrait to update the photo.
 - Change typography, spacing and responsive rules in css/style.css and css/mobile.css.
 - js/flights.js controls the three background flights. Edit the flights array to change the banners. Use letters, spaces and exclamation marks. Keep messages under 21 characters for narrow phones.
+- assets/landscape.png contains the original sprite sheet. The trees and tufts arrays in js/world.js list each crop as [x, y, width, height]. drawPlant anchors each sprite at its bottom center.
 - js/world.js projects a scroll-driven Three.js globe with a first-person trail onto a pixel canvas. The bundled Three.js r170 classes in vendor/scene.min.js provide the scene, group and vector transforms offline. If unavailable, the renderer uses equivalent trigonometry offline.
 - js/navigation.js tracks the current section and animates the roadside billboards.
 - The Projects sign lists Doors of Ibanag and Dookie Divers. Each inquiry link opens email with the game title as the subject.

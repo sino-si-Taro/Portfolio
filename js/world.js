@@ -133,6 +133,26 @@ function grassPosition(i,house) {
   return {x,y,distance,t};
 }
 
+// Source rectangles in the original transparent sheet, in pixels.
+const foliage = new Image();
+foliage.onload = () => draw();
+foliage.src = 'assets/landscape.png';
+const trees = [[35,390,26,34], [67,342,26,34], [35,342,26,34]];
+const tufts = [[19,166,10,4], [36,164,8,7], [68,180,9,8]];
+
+// Shear around the bottom center so only the tips move in the wind.
+function drawPlant(tile,x,y,scale,sway) {
+  const [sx,sy,w,h] = tile;
+  const rows = Math.max(1,Math.round(h*scale));
+  const half = Math.max(1,Math.round(w*scale/2));
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(Math.round(x),Math.round(y));
+  ctx.transform(1,0,-sway/rows,1,0,0);
+  ctx.drawImage(foliage,sx,sy,w,h,-half,-rows,half*2,rows);
+  ctx.restore();
+}
+
 function meadow(house) {
   const count = Math.round(width*.6);
   for (let i=0;i<count;i++) {
@@ -141,6 +161,11 @@ function meadow(house) {
     const {x,y,distance,t} = tuft;
     const size = Math.round(1+Math.min(distance*3,t*4));
     const lean = Math.round(Math.sin(seconds*2+x*.1)*.8);
+    if (foliage.naturalWidth && size >= 2) {
+      const tile = i%9 === 0 ? tufts[2] : tufts[Math.floor(i/2)%2];
+      drawPlant(tile,x,y,.3+size*.16,lean*.7);
+      continue;
+    }
     const shade = i%3 ? '#4c9d60' : '#c1e98c';
     rect(x-2,y,5,1,'#68b36a');
     rect(x,y-size,1,size,shade);
@@ -294,6 +319,13 @@ function trailCenter(lat,t) {
 // Pixel sprites are drawn from bottom center so their feet stay on the sphere.
 function tree(phase) {
   const wind = Math.sin(seconds*1.65 + phase) * 2.3;
+  if (foliage.naturalWidth) {
+    const variant = fraction(phase+17);
+    const tile = trees[variant < .2 ? 2 : variant < .55 ? 1 : 0];
+    drawPlant(tile,originX,originY,zoom*1.2,wind*zoom);
+    return;
+  }
+  // Keep the original pines as a fallback while the sheet loads.
   rect(-4,-1,9,2,ink);
   rect(-3,-16,7,16,ink);
   rect(-2,-14,4,13,'#955234');
