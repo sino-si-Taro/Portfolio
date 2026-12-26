@@ -13,7 +13,7 @@ To publish, serve this entire directory as a static site. Check the certificate 
 
 ## Trail animation
 
-The Projects, Achievements and Education signs straddle the trail. The camera turn follows scroll position and stops immediately when scrolling stops. The native anchor links still jump directly to each stop. Reduced motion disables camera movement and ambient animation. The plane, birds, clouds, trees and meadow are drawn in js/world.js. The camera turn and reading distance live in js/navigation.js.
+Projects and Education stand to the left of the trail, and Achievements stands to the right. The camera turn follows scroll position and stops immediately when scrolling stops. The native anchor links still jump directly to each stop. Reduced motion disables camera movement and ambient animation. The plane, birds, clouds, trees and meadow are drawn in js/world.js. The camera turn and reading distance live in js/navigation.js.
 
 The cottage shares the final view with the contact billboard. Edit cottage() and drawCottage() in js/world.js to customize it.
 
@@ -21,7 +21,7 @@ The hill hides distant tree trunks until they cross the crest. The billboard use
 
 Trees and the cottage use roadsideOffset() in js/world.js. The sign moves as a single piece with fixed supports. The camera turns for reading, and the last bend leads to the cottage.
 
-The midpoint between each pair of posts follows pathAt() at the feet. Individual grass tufts use trailEdge(). The narrow contact layout places the sign above the cottage.
+The inside post and grass tufts use trailEdge() to maintain their spacing from the path. The narrow contact layout places the sign above the cottage.
 
 The background eases to 25% speed near each billboard. Adjust the slowdown in distanceAlongTrail() in js/navigation.js. Browser scrolling and anchor navigation stay native.
 

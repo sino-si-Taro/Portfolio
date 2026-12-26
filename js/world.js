@@ -466,10 +466,10 @@ function plantPines() {
   for (let i=-14; i<=6; i++) {
     const seedLatitude = i*.285 + .13;
     const side = i%2 ? -1 : 1;
-    // Leave clearings on both sides of the trail near the signs.
+    // Keep a clearing on the side occupied by each sign.
     // Set the trunk location when planting, never during an approach.
     const stop = signDepths.find((depth,index) =>
-      (index < signDepths.length-1 || side === 1) &&
+      side === (index%2 ? 1 : -1) &&
       seedLatitude > depth-.04 && seedLatitude < depth+.25
     );
     const latitude = stop === undefined ? seedLatitude : stop-.12;

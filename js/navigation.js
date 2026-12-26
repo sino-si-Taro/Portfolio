@@ -91,7 +91,7 @@ function revealStops() {
     }
     if (!active) continue;
 
-    const side = 1;
+    const side = index%2 ? 1 : -1;
     const stacked = contact && innerWidth <= 1100;
     const scale = .18+.82*approach+.18*passed;
     const post = board.querySelector('.post');
@@ -117,13 +117,12 @@ function revealStops() {
       let anchor = 0;
       for (let step=0;step<8;step++) {
         const t = Math.max(0,Math.min(1,(foot/pixel-horizon)/(height-horizon)));
-        const lat = Math.acos(1-t*(height-horizon)/radius)-angle;
-        if (!contact) {
-          // Straddle the trail at the supports, including through bends.
-          anchor = (pathAt(lat,t,house)-center)*pixel;
-        } else if (!stacked) {
-          // Keep the final doorway clear.
-          anchor = (trailEdge(t,side,house)-center)*pixel + innerWidth*.13+supportOffset;
+        // Measure from the near post to the verge at the feet's depth.
+        // The full face grows outward, leaving the walking lane clear.
+        if (!stacked) {
+          const edge = trailEdge(t,side,house)-center;
+          const gap = Math.max(18,innerWidth*(contact ? .13 : .042));
+          anchor = edge*pixel + side*(gap+supportOffset);
         }
         const outside = center*pixel+Math.abs(anchor)+supportOffset;
         const ground = groundAt(outside,0)+3*pixel;
@@ -137,7 +136,7 @@ function revealStops() {
       seatSign(level+postHeight/scale,postOffset/scale).anchor;
 
     const room = Math.max(0,(innerWidth-board.offsetWidth)/2-22);
-    const readingX = contact && !stacked ? Math.min(room,innerWidth*.21) : 0;
+    const readingX = stacked ? 0 : side*Math.min(room,innerWidth*(contact ? .21 : .17));
     const pan = (readingAnchor-readingX)*approach*(1-passed);
     cameraTurn += pan/(width*pixel*.19);
     visible.push({section,board,position,top,anchor,scale,lift:foot-postHeight-top-bottom});
