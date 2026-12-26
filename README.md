@@ -4,7 +4,7 @@ Open index.html directly, or run `python3 -m http.server 8000` in this folder an
 
 - Edit the text, project descriptions, certificate details and links in index.html.
 - Replace assets/profile.jpg with another square portrait to update the photo.
-- Change typography, spacing and responsive rules in css/style.css.
+- Change typography, spacing and responsive rules in css/style.css and css/mobile.css.
 - js/world.js projects a scroll-driven Three.js globe with a first-person trail onto a pixel canvas. The bundled Three.js r170 classes in vendor/scene.min.js provide the scene, group and vector transforms offline. If unavailable, the renderer uses equivalent trigonometry offline.
 - js/navigation.js tracks the current section and animates the roadside billboards.
 - The Projects sign lists Doors of Ibanag and Dookie Divers. Each inquiry link opens email with the game title as the subject.
@@ -30,3 +30,7 @@ Draw order is based on planting latitude. layoutTrail() assigns billboard layers
 The mountain backdrop and ground shadows are drawn by mountains() and drawShadows() in js/world.js. Each contact shadow is clipped to the visible surface.
 
 The Projects guide uses assets/guide.svg. Edit the thought in index.html and its scroll range in js/navigation.js.
+
+## Mobile layout
+
+Phone and tablet styles are in css/mobile.css. Short landscape displays keep the signs in normal document flow for touch scrolling. Portrait displays use the animated approach. Browser zoom remains enabled.

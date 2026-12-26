@@ -15,6 +15,8 @@ const treeLayers = Array.from(document.querySelectorAll('.billboard'), (_,index)
   return layer.getContext('2d');
 });
 let signDepths = [];
+// Short landscape screens reserve one side for the sign and one for scenery.
+const compact = matchMedia('(orientation: landscape) and (max-height: 540px)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ink = '#183b46';
 let cameraTurn = 0, walkingDistance = 0, center;
@@ -386,9 +388,9 @@ function cottagePosition() {
   const row = t*(height-horizon);
   const lat = Math.acos(1-row/radius)-angle;
   const verge = roadsideOffset(width*.084,t);
-  const offset = stacked ? verge*.43 : verge;
+  const offset = compact.matches ? width*.27 : stacked ? verge*.43 : verge;
   const x = trailCenter(lat,t)-offset;
-  const size = stacked ? Math.min(width/163,height/260) : Math.min(width/138,height/185);
+  const size = compact.matches ? height/126 : stacked ? Math.min(width/163,height/260) : Math.min(width/138,height/185);
   const scale = size*(.44+.56*depthGrowth(near));
   const crest = groundAt(x*pixel,0)/pixel;
   const y = Math.max(crest+3,horizon+row);
@@ -547,7 +549,7 @@ function paintPines(visible,near) {
     if (item.near !== near) continue;
     // A higher latitude is closer. Compare permanent trail locations,
     // never animated post bottoms or the tips of swaying branches.
-    const rank = !reduced.matches
+    const rank = !compact.matches && !reduced.matches
       ? signDepths.filter(lat => lat < item.pine.latitude).length : 0;
     ctx = treeLayers[rank-1] || terrainContext;
     sprite(() => tree(item.pine.phase),item.x,item.y,item.scale);

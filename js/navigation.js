@@ -79,13 +79,17 @@ function revealStops() {
     // The guide shares the sign's transform. Reveal the thought only up close.
     if (section.id === 'projects') {
       const close = smooth((.30-position)/.15)*(1-smooth((-position-.08)/.10));
-      board.style.setProperty('--thought',reduced.matches ? 1 : close);
+      board.style.setProperty('--thought',reduced.matches || compact.matches ? 1 : close);
     }
-    const active = position < .83 && passed < 1;
+    const active = compact.matches || (position < .83 && passed < 1);
     section.style.clipPath = 'none';
     board.style.setProperty('--visibility',active ? 1 : 0);
-    board.style.pointerEvents = !reduced.matches && (!active || position>.48) ? 'none' : '';
-    if (!active || reduced.matches) continue;
+    board.style.pointerEvents = !compact.matches && !reduced.matches && (!active || position>.48) ? 'none' : '';
+    if (compact.matches || reduced.matches) {
+      if (Math.abs(position)<1) visible.push({board,section,position,scale:1,staticSign:true});
+      continue;
+    }
+    if (!active) continue;
 
     const side = index%2 ? 1 : -1;
     const stacked = contact && innerWidth <= 1100;
@@ -129,7 +133,8 @@ function revealStops() {
   }
 
   updateCamera();
-  for (const {section,board,position,top,anchor,scale,lift} of visible) {
+  for (const {section,board,position,top,anchor,scale,lift,staticSign} of visible) {
+    if (staticSign) continue;
     board.style.setProperty('--lift',lift+'px');
     board.style.setProperty('--side',(center*pixel+anchor-innerWidth/2)+'px');
     board.style.setProperty('--scale',scale);

@@ -134,7 +134,7 @@ strong { font-size: clamp(17px,1.8vw,26px); letter-spacing: -.025em }
   .billboard h2 { padding-block: 11px; margin-bottom: 12px }
   .billboard h3 ~ h3 { margin-top: 10px; padding-top: 10px }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px), (prefers-reduced-motion: no-preference) and (orientation: portrait) {
   .billboard:not(:has(:focus-visible)) {
     opacity: var(--visibility,1);
     transform: translate(var(--side,0px),var(--lift,0px))
