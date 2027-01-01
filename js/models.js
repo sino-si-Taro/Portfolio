@@ -1,5 +1,5 @@
 // Every prop is built from simple solids, painted per vertex and merged, so
-// the whole valley shares one material and needs no model downloads.
+// the whole valley shares one material. The plane and guide are in figures.js.
 const valley = {};
 (() => {
   const {Color,Matrix4,Object3D,BufferGeometry,BufferAttribute} = THREE;
@@ -198,63 +198,5 @@ const valley = {};
     return merge(parts);
   }
 
-  // The plane faces +X. Its propeller and banner are separate so they can move.
-  function plane() {
-    const red = '#e5533d', cream = '#fff3da';
-    return merge([
-      part(pill(.42,1.9),red,{turn:[0,0,Math.PI/2],size:[1,1,.9]}),
-      part(pill(.3,1.5),cream,{at:[.05,-.2,0],turn:[0,0,Math.PI/2],size:[1,1,1]}),
-      part(box(.85,.09,4),cream,{at:[.3,.02,0]}),
-      part(box(.87,.1,.5),red,{at:[.3,.02,1.78]}),
-      part(box(.87,.1,.5),red,{at:[.3,.02,-1.78]}),
-      part(ball(.33),'#9fdcf5',{at:[.25,.36,0],size:[1.25,.85,.8]}),
-      part(box(.5,.72,.09),red,{at:[-1.25,.48,0],turn:[0,0,.25]}),
-      part(box(.45,.07,1.5),cream,{at:[-1.25,.15,0]}),
-      part(ball(.16,12),'#33485c',{at:[1.42,0,0]}),
-      part(tube(.17,.17,.12,14),'#33485c',{at:[.5,-.68,.42],turn:[Math.PI/2,0,0]}),
-      part(tube(.17,.17,.12,14),'#33485c',{at:[.5,-.68,-.42],turn:[Math.PI/2,0,0]}),
-      part(box(.07,.4,.07),'#33485c',{at:[.5,-.5,.3]}),
-      part(box(.07,.4,.07),'#33485c',{at:[.5,-.5,-.3]})
-    ]);
-  }
-
-  // The guide from the original site, in the round. Feet at the origin.
-  function guide() {
-    const skin = '#f2b48c', hair = '#232b3d', jacket = '#f59a33', jeans = '#3e6794', dark = '#1c2432';
-    const parts = [
-      part(pill(.13,.34),jeans,{at:[-.16,.36,0]}), part(pill(.13,.34),jeans,{at:[.16,.36,0]}),
-      part(ball(.16),'#fffaf0',{at:[-.17,.09,.06],size:[.9,.58,1.4]}),
-      part(ball(.16),'#fffaf0',{at:[.17,.09,.06],size:[.9,.58,1.4]}),
-      // An open jacket over a white shirt.
-      part(pill(.27,.36),'#fffaf0',{at:[0,.96,.02],size:[1,1,.8]}),
-      part(pill(.2,.42),jacket,{at:[-.18,.95,0],size:[1,1,1.12],turn:[0,0,-.06]}),
-      part(pill(.2,.42),jacket,{at:[.18,.95,0],size:[1,1,1.12],turn:[0,0,.06]}),
-      part(tube(.1,.12,.16,12),skin,{at:[0,1.36,0]}),
-      part(pill(.1,.42),jacket,{at:[-.39,.95,.02],turn:[0,0,-.22]}),
-      part(ball(.11),skin,{at:[-.46,.64,.05]}),
-      // Head, ears and a soft cap of hair with a side-swept fringe.
-      part(ball(.43,24),skin,{at:[0,1.78,0],size:[1,.96,.94]}),
-      part(ball(.1),skin,{at:[-.42,1.74,0]}), part(ball(.1),skin,{at:[.42,1.74,0]}),
-      part(ball(.46,24),hair,{at:[0,1.89,-.08],size:[1.03,.93,.98]}),
-      part(ball(.21),hair,{at:[-.24,2.07,.24],size:[1.1,.7,.8],turn:[0,0,.5]}),
-      part(ball(.23),hair,{at:[.03,2.13,.27],size:[1.2,.66,.75],turn:[0,0,.1]}),
-      part(ball(.19),hair,{at:[.28,2.05,.2],size:[1,.75,.8],turn:[0,0,-.6]}),
-      part(ball(.17),hair,{at:[.12,2.27,0],size:[1.3,.6,1],turn:[0,0,-.35]}),
-      part(ball(.15),hair,{at:[-.13,2.27,.02],size:[1.3,.6,1],turn:[0,0,.3]})
-    ];
-    for (const x of [-.155,.155]) {
-      parts.push(part(ball(.058,12),dark,{at:[x,1.77,.385],size:[.85,1.25,.5]}),
-        part(ball(.018,8),'#ffffff',{at:[x+.017,1.8,.415]}),
-        part(box(.13,.026,.03),hair,{at:[x,1.905,.395],turn:[0,0,x>0?-.12:.12]}),
-        part(ball(.055,10),'#f09a80',{at:[x*1.65,1.665,.325],size:[1,.6,.4]}));
-    }
-    parts.push(part(ball(.035,8),'#e39f78',{at:[0,1.71,.415]}),
-      part(new THREE.TorusGeometry(.085,.016,6,14,Math.PI),'#a4503f',{at:[0,1.645,.385],turn:[-.15,0,Math.PI]}));
-    // The raised arm turns around the shoulder.
-    const arm = merge([part(pill(.1,.4),jacket,{at:[0,.27,0]}), part(ball(.13),skin,{at:[0,.61,0]}),
-      part(pill(.04,.07),skin,{at:[-.12,.66,0],turn:[0,0,.9]})]);
-    return {body:merge(parts), arm};
-  }
-
-  Object.assign(valley,{random,part,merge,box,ball,tube,pine,leafy,rock,grass,flower,fence,cloud,mountain,cottage,plane,guide});
+  Object.assign(valley,{random,part,merge,box,ball,tube,pine,leafy,rock,grass,flower,fence,cloud,mountain,cottage});
 })();

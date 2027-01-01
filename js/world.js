@@ -200,9 +200,9 @@ const world = {};
     return {mesh,length,rest:g.attributes.position.array.slice()};
   });
   const plane = new THREE.Group();
-  plane.add(new THREE.Mesh(valley.plane(),airy));
+  plane.add(new THREE.Mesh(valley.biplane(),airy));
   const propeller = new THREE.Mesh(merge([part(box(.05,1.5,.13),'#43586c'),part(box(.05,.13,1.5),'#43586c')]),airy);
-  propeller.position.x = 1.56;
+  propeller.position.x = 1.36;
   const ropes = new THREE.Mesh(merge([part(box(2.1,.03,.03),'#43586c',{at:[-2.4,.33,0],turn:[0,0,-.33]}),
     part(box(2.1,.03,.03),'#43586c',{at:[-2.4,-.33,0],turn:[0,0,.33]})]),airy);
   plane.add(propeller,ropes);
@@ -258,12 +258,10 @@ const world = {};
   });
   scene.add(cottage);
 
-  const {body,arm} = valley.guide();
   const guide = new THREE.Group();
-  const guideArm = solid(arm);
-  guideArm.position.set(.33,1.14,0);
-  const guideBody = solid(body);
-  guide.add(guideBody,guideArm);
+  const hiker = valley.hiker(paint);
+  hiker.mesh.castShadow = hiker.mesh.receiveShadow = true;
+  guide.add(hiker.mesh);
   scene.add(guide);
 
   function animate(time,flightHeight) {
@@ -283,8 +281,7 @@ const world = {};
       s.scale.setScalar(.45+age*1.7);
       s.material.opacity = .85*(1-age)*Math.min(1,age*8);
     }
-    guideArm.rotation.z = -.5+.22*Math.sin(time*4.2)*(.5+.5*Math.sin(time*.9));
-    guideBody.scale.y = 1+.008*Math.sin(time*2.3);
+    hiker.move(time);
     fly(time,flightHeight);
   }
 

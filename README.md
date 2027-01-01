@@ -17,9 +17,16 @@ After changing a css or js file, raise the ?v= number in index.html so phones fe
 
 ## How it works
 
-- js/models.js builds every prop (trees, cottage, plane, guide) from simple solids. There are no model files.
+- js/models.js builds the trees, cottage and other props from simple solids. js/figures.js holds the plane and the guide.
 - js/world.js holds the light, terrain, planting and ambient motion. Sign positions are in signSpots, as [distance, side], one for each section after Home.
 - js/trail.js moves the camera with the native page scroll. It places the real HTML signs in the scene with the camera's matrix. The canvas is above them. Distant and passing signs are pictures of the HTML; the sign you stop at opens a clear window to the real thing. This keeps memory use low enough for phones and in-app browsers.
 - vendor/three.min.js is a bundle of the Three.js r169 classes the site uses.
 
 Without WebGL the page is a plain column of signs. With reduced motion turned on, the camera moves straight from stop to stop and nothing else animates. Resolution drops automatically on slow devices.
+
+## Model credits
+
+The plane and guide are packed in js/figures.js. Recolour them in its two `colors` lists.
+
+- Plane: ["plane 2" by Jake Blakeley](https://poly.pizza/m/amIu9ua-L0A), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), recoloured and resized. Keep the credit on the contact sign while this plane is used.
+- Guide: ["Hoodie Character" by Quaternius](https://poly.pizza/m/gKLBoRsyKe), CC0 1.0, recoloured and resized.

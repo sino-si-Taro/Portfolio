@@ -100,6 +100,7 @@ h1 { font-size: clamp(32px,min(5.6vw,9svh),80px); max-width: 15em; margin-inline
   text-underline-offset: 4px;
 }
 .billboard a:hover { color: #954219 }
+.billboard .credit { margin-top: 10px; font-size: 13px }
 .billboard .row { display: flex; flex-wrap: wrap; column-gap: 22px; margin-top: 8px }
 .choices { display: flex; flex-wrap: wrap; gap: 10px }
 .billboard .choices { margin: 10px 0 14px }
