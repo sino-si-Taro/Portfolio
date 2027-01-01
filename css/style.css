@@ -3,119 +3,91 @@
   color: var(--ink);
   font: 16px/1.5 "Segoe UI", Arial, sans-serif;
   scroll-behavior: smooth;
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 * { box-sizing: border-box }
-body { margin: 0; background: linear-gradient(#80ceff, #dcf8ff 68%) fixed }
-#world { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated }
-a { color: inherit; text-decoration: none; font-weight: 650 }
-:focus-visible { outline: 3px solid #b33d11; outline-offset: 5px }
+body { margin: 0; background: linear-gradient(#7ccaf8, #d3ecfa 58%) fixed }
+a { color: inherit; text-decoration: none; font-weight: 650; touch-action: manipulation }
+:focus-visible { outline: 3px solid #b33d11; outline-offset: 5px; border-radius: 4px }
 header, nav, .brand, .actions, .location, .button {
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
+/* Navigation */
 header {
   position: fixed;
   z-index: 20;
   inset: 0 0 auto;
-  padding: 26px 6%;
+  padding: calc(22px + env(safe-area-inset-top)) 6% 18px;
   justify-content: space-between;
-  background: linear-gradient(#81cfff 76%, transparent);
+  background: linear-gradient(#7ccaf8 55%, #7ccaf800);
 }
-.brand { font-size: 28px; letter-spacing: -1.5px; font-weight: 900; gap: 10px }
-.brand svg { width: 39px }
+.brand { font-size: 28px; letter-spacing: -1.2px; font-weight: 900; gap: 10px }
+.brand svg { width: 38px }
 nav { position: absolute; left: 50%; transform: translateX(-50%); gap: 3vw }
 nav a:hover, nav [aria-current] { text-decoration: underline 3px; text-underline-offset: 8px }
 .button {
   background: #f8feff;
   border: 2px solid var(--ink);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 11px 23px;
   box-shadow: 0 4px var(--ink);
   gap: 10px;
+  transition: transform .15s, box-shadow .15s;
 }
-.button:hover { transform: translateY(-2px) }
+.button:active { transform: translateY(3px); box-shadow: 0 1px var(--ink) }
 .dark { color: white; background: var(--ink); box-shadow: 0 4px #061b31 }
 header .button { padding: 8px 18px; font-size: 15px }
 .button span { font: bold 21px/1 Arial }
 .button svg, .location svg { width: 20px }
-section {
-  position: relative;
-  min-height: 100svh;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  padding: 112px 5vw 20svh;
+@media (hover: hover) { .button:hover { transform: translateY(-2px); box-shadow: 0 6px #061b31 } }
+
+/* Without WebGL the page is this simple column of signs. */
+section { padding: 130px 5vw 40px; display: grid; justify-items: center }
+#home { text-align: center; padding-top: max(112px,13svh) }
+.maker { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 16px; text-align: left }
+.maker p { margin: 0; line-height: 1.3; font-size: 17px }
+.portrait {
+  width: clamp(64px,10svh,92px);
+  height: auto;
+  border-radius: 50%;
+  border: 4px solid white;
+  box-shadow: 0 8px 22px #12355540;
 }
-#home { text-align: center; padding: max(130px,21svh) 3vw 0; align-content: start }
-h1, h2 { letter-spacing: -.055em; line-height: 1.08; margin: 0 0 16px; font-weight: 800 }
-h1 { font-size: clamp(42px,6.7vw,104px) }
-strong { font-size: clamp(17px,1.8vw,26px); letter-spacing: -.025em }
-.location { gap: 6px; margin: 7px 0 28px; font-size: clamp(16px,1.35vw,20px) }
-.actions { gap: 16px }
-/* The posts extend below the sign face, down to the roadside. */
+h1, h2 { letter-spacing: -.04em; line-height: 1.06; margin: 0; font-weight: 800; text-wrap: balance }
+h1 { font-size: clamp(32px,min(5.6vw,9svh),80px); max-width: 15em; margin-inline: auto }
+.pitch { font-size: clamp(16px,1.5vw,21px); line-height: 1.4; max-width: 34em; margin: 14px auto 22px; text-wrap: balance }
+.location { justify-content: flex-start; gap: 4px; font-size: 15px }
+.location svg { width: 16px }
+.actions { gap: 14px; flex-wrap: wrap }
+
+/* Sign faces. js/models.js and js/trail.js build the timber around them. */
 .billboard {
-  position: relative;
+  --inset: clamp(16px,2.1vw,28px);
   width: min(100%,600px);
-  --inset: clamp(16px,2.3vw,30px);
-  background: #fffae9;
-  border: 7px solid #ab6940;
-  outline: 3px solid #142f40;
-  border-radius: 6px;
-  box-shadow: 0 6px #6b412e, 0 9px #142f40, inset 0 0 0 3px #e6b467;
-  padding: 0 var(--inset) clamp(16px,2vw,26px);
-  transform-origin: center bottom;
+  background: #fffaec;
+  padding: 0 var(--inset) clamp(14px,1.8vw,24px);
+  border-radius: 3px;
+  overflow-wrap: anywhere;
 }
-.post {
-  position: absolute;
-  top: calc(100% + 15px);
-  height: clamp(68px,15svh,160px);
-  width: 0;
-  pointer-events: none;
-}
-.post:first-of-type { left: 14% }
-.post:nth-of-type(2) { right: 14% }
-.post::before {
-  content: "";
-  position: absolute;
-  transform: translateX(-50%);
-  width: clamp(12px,2vw,22px);
-  box-sizing: border-box;
-  height: 100%;
-  background: linear-gradient(to right,#bf8050 65%,#895134 65%);
-  border: 3px solid #233d45;
-  border-top: 0;
-}
-/* Painted nameplates have a unique pixel icon visible from down the trail. */
 .billboard h2 {
   display: flex;
   align-items: center;
-  gap: .36em;
+  gap: .4em;
   margin: 0 calc(-1 * var(--inset)) 14px;
-  padding: .34em var(--inset);
-  font-size: clamp(24px,4vw,39px);
-  letter-spacing: -.035em;
+  padding: .36em var(--inset);
+  font-size: clamp(24px,3.6vw,37px);
+  letter-spacing: -.03em;
   color: #fff9e7;
-  background: #184b48;
-  box-shadow: inset 0 3px #377063, inset 0 -3px #0f3537;
-  border-bottom: 4px solid #efb95d;
+  background: linear-gradient(#256d66,#1b544f);
 }
-.billboard h2 svg {
-  width: 1.12em;
-  flex: none;
-  filter: drop-shadow(0 2px #102f35);
-}
-.billboard h3 {
-  margin: 0;
-  font-size: clamp(17px,1.6vw,21px);
-  line-height: 1.2;
-  letter-spacing: -.02em;
-}
-.billboard h3 ~ h3 {
-  padding-top: 12px;
-  margin-top: 12px;
-  border-top: 2px dashed #decc9e;
-}
+.billboard h2 svg { width: 1.15em; flex: none }
+.billboard h3 { margin: 0; font-size: clamp(17px,1.6vw,21px); line-height: 1.2; letter-spacing: -.02em }
+.billboard h3 ~ h3 { padding-top: 12px; margin-top: 12px; border-top: 1px solid #e4d5ae }
 .billboard p { margin: 5px 0 0; line-height: 1.4 }
 .billboard a {
   display: inline-block;
@@ -123,143 +95,150 @@ strong { font-size: clamp(17px,1.8vw,26px); letter-spacing: -.025em }
   color: #086052;
   text-decoration: underline;
   text-underline-offset: 4px;
-  overflow-wrap: anywhere;
 }
 .billboard a:hover { color: #954219 }
-#education p { color: #425868 }
-#contact article > a:first-of-type { font-size: clamp(15px,2vw,20px); margin-top: 0 }
-#contact article > a:last-child { margin-top: 15px }
-@media (max-width: 500px) {
-  .billboard { font-size: 15px }
-  .billboard h2 { padding-block: 11px; margin-bottom: 12px }
-  .billboard h3 ~ h3 { margin-top: 10px; padding-top: 10px }
-}
-@media (prefers-reduced-motion: no-preference) and (min-height: 541px), (prefers-reduced-motion: no-preference) and (orientation: portrait) {
-  .billboard:not(:has(:focus-visible)) {
-    opacity: var(--visibility,1);
-    transform: translate(var(--side,0px),var(--lift,0px))
-      scale(var(--scale,1));
-  }
-}
-@media (max-width: 830px) {
-  header { padding: 14px 5% 55px; background: linear-gradient(#81cfff 90%, transparent) }
-  nav { bottom: 18px; font-size: 14px; gap: 4vw }
-  .brand { font-size: 23px }
-  .button { padding: 9px 14px; font-size: 14px }
-  #home { padding-top: max(126px,20svh) }
-  h1 { font-size: clamp(40px,10vw,58px); max-width: 10em; margin-inline: auto; text-wrap: balance }
-  strong { font-size: clamp(14px,4vw,18px) }
-}
-@media (max-width: 380px) { nav { font-size: 12px } .actions { gap: 8px } }
-@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto } }
+.billboard .row { display: flex; flex-wrap: wrap; column-gap: 22px; margin-top: 8px }
+.choices { display: flex; flex-wrap: wrap; gap: 10px }
+.billboard .choices { margin: 10px 0 14px }
+.billboard .choices .button { color: white; text-decoration: none; padding: 9px 17px; margin: 0; display: inline-flex; font-size: 16px }
 
-/* Reserve the lower part of the viewport for the trail. */
-.portrait {
-  display: block;
-  width: clamp(76px,12svh,124px);
-  height: auto;
-  margin: 0 auto 16px;
+/* Services and steps share one list layout. */
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: step }
+.item { display: grid; grid-template-columns: 46px 1fr; column-gap: 16px; align-items: start }
+.item > svg, li.item::before { grid-area: 1/1/3/2; width: 46px; height: 46px }
+li.item::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  border: 4px solid white;
-  box-shadow: 0 3px 0 var(--ink);
+  background: #ffcb5c;
+  color: #1b544f;
+  font-size: 22px;
+  font-weight: 800;
 }
-#home { padding-top: max(110px,14svh) }
-h1 { font-size: clamp(38px,min(6.6vw,10svh),100px); margin-bottom: 10px }
-@media (max-width: 600px) {
-  h1 { font-size: clamp(36px,10vw,52px) }
-  #home { padding-top: max(115px,16svh) }
-}
-@media (max-height: 760px) {
-  .portrait { width: 70px; margin-bottom: 10px }
-  .location { margin: 4px 0 16px }
-  h1 { font-size: min(8svh,9vw) }
-}
-@media (max-height: 650px) {
-  #home { background: linear-gradient(#a6e1ff 65%,transparent); padding-bottom: 110px }
-  h1 { font-size: 32px }
-}
+.item > h3, .item > p { grid-column: 2 }
+.item p { margin-top: 2px }
+.items + a { margin-top: 12px; font-size: 18px }
 
-
-/* The sections define the trail length. Transformed signs and their posts
-   can extend past either edge without adding to the document scroll range. */
-main { overflow: clip }
-html { overscroll-behavior-y: none }
-
-/* Stack the contact sign above the cottage when there is no room beside it. */
-@media (max-width: 1100px), (prefers-reduced-motion: reduce) {
-  #contact { align-content: start; padding-top: max(125px,19svh) }
-  #contact .post { height: 26svh }
-  #contact .billboard { width: min(100%,480px) }
+/* Each project pairs its cover art with the details beside it. */
+.game {
+  display: grid;
+  grid-template-columns: clamp(96px,9vw,124px) 1fr;
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: 18px;
+  justify-items: start;
 }
+.game + .game { border-top: 1px solid #e4d5ae; margin-top: 14px; padding-top: 14px }
+.game > * { grid-column: 2 }
+.game img { grid-area: 1/1/5/2; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 3px 9px #12355540 }
+.billboard .tech { font-size: 14px; font-weight: 650; color: #7d4526 }
 
-
-/* Interleave scenery with the signs without intercepting links or gestures. */
-.tree-layer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-#home { z-index: 12 }
-
-/* The guide stands level with the signposts. The two dots point to the head. */
-.guide {
-  position: absolute;
-  right: calc(14% + 20px);
-  bottom: calc(-1 * clamp(68px,15svh,160px) - 19px);
-  width: clamp(42px,9.6svh,96px);
-  pointer-events: none;
-}
-.guide img { display: block; width: 120.833%; height: auto; position: relative }
-.guide::before {
-  content: "";
-  position: absolute;
-  inset: auto 6% 0 -4%;
-  height: 10%;
-  border-radius: 50%;
-  background: #173a3854;
-}
 .thought {
-  position: absolute;
-  left: calc(100% + 130px);
-  bottom: 12%;
-  width: 250px;
-  padding: 16px 18px;
+  margin: 0;
+  width: min(250px,58vw);
+  padding: 14px 18px;
   background: #fffef8;
-  border: 3px solid var(--ink);
-  border-radius: 32px;
-  box-shadow: 0 4px 0 #122d4933;
+  border-radius: 26px;
+  box-shadow: 0 8px 24px #12355533;
   font-weight: 600;
   line-height: 1.4;
   text-align: center;
-  opacity: var(--thought,0);
-  transform: scale(calc(.8 + var(--thought,0)*.2));
-  transform-origin: 15% 100%;
 }
-.thought::after,.thought::before {
+
+/* The 3D trail. Each section reserves scroll distance; the canvas is fixed
+   above the signs and below the introduction. */
+#world { display: none }
+.ready #world { display: block; position: fixed; inset: 0 auto auto 0; z-index: 10; pointer-events: none }
+.ready main { overflow: clip }
+.ready section { display: block; height: 170svh; padding: 0; pointer-events: none }
+.ready #home { height: 190svh; padding-top: max(112px,13svh) }
+.ready #home > div { position: relative; z-index: 12; pointer-events: auto; width: fit-content; max-width: 94vw; margin: auto }
+.ready #contact { height: 100lvh }
+.ready .billboard {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(600px,86vw);
+  transform-origin: 0 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.ready #contact .billboard { width: min(480px,86vw) }
+.ready .thought { position: fixed; top: 0; left: 0; z-index: 11; opacity: 0; pointer-events: none; transform-origin: 0 50% }
+.ready .thought::before, .ready .thought::after {
   content: "";
   position: absolute;
-  bottom: 38%;
-  left: -46px;
-  width: 16px;
-  height: 14px;
-  background: #fffef8;
-  border: 2px solid var(--ink);
   border-radius: 50%;
+  background: #fffef8;
+  box-shadow: 0 3px 8px #12355526;
 }
-.thought::after { bottom: 29%; left: -86px; width: 9px; height: 9px }
-@media (max-width: 960px) {
-  .guide { left: 1%; right: auto; width: clamp(48px,9svh,68px) }
-  .thought {
-    bottom: 5%;
-    left: calc(100% + 22px);
-    width: min(61vw,280px);
-    font-size: 14px;
-    padding: 10px 12px;
-    border-radius: 23px;
-    transform-origin: left center;
-  }
-  .thought::before { left: -16px; bottom: 75%; width: 10px; height: 10px }
-  .thought::after { left: -24px; bottom: 84%; width: 5px; height: 5px }
+.ready .thought::before { width: 15px; height: 15px; left: -21px; top: 58% }
+.ready .thought::after { width: 9px; height: 9px; left: -38px; top: 76% }
+
+/* Touch targets and narrow screens */
+@media (pointer: coarse), (max-width: 899px) {
+  nav a, .button, .brand, .billboard a { display: inline-flex; align-items: center; min-height: 44px }
+  .billboard a { margin-top: 0 }
+  .billboard h3 ~ h3 { margin-top: 8px }
 }
+@media (max-width: 899px) {
+  header { padding: calc(10px + env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) 48px max(4vw,env(safe-area-inset-left)); background: linear-gradient(#7ccaf8 75%, #7ccaf800) }
+  .brand { font-size: 23px }
+  nav { bottom: 2px; justify-content: space-between; gap: 0; width: min(96%,540px); font-size: clamp(12px,3.7vw,16px) }
+  nav a { padding-inline: 1.5vw }
+  nav a:hover, nav [aria-current] { text-underline-offset: 5px }
+  .button { padding: 9px 16px; font-size: 14px }
+  #home, .ready #home { padding-top: max(118px,15svh) }
+  h1 { font-size: clamp(31px,9.4vw,60px) }
+  .thought { font-size: 14px; padding: 10px 13px; border-radius: 20px }
+  .ready .thought::before { width: 9px; height: 9px; left: -12px }
+  .ready .thought::after { width: 5px; height: 5px; left: -20px }
+}
+
+/* On narrow signs the description runs the full width below the cover. */
+@media (max-width: 600px) {
+  .billboard { font-size: 15px }
+  .billboard h2 { padding-block: 9px; margin-bottom: 11px; font-size: 22px }
+  .items { gap: 11px }
+  .item { grid-template-columns: 38px 1fr; column-gap: 12px }
+  .item > svg, li.item::before { width: 38px; height: 38px }
+  .choices { gap: 7px }
+  .billboard .choices .button { padding: 8px 10px; font-size: 14px }
+  .game { grid-template-columns: 68px 1fr; grid-template-rows: auto 1fr auto auto; column-gap: 12px }
+  .game + .game { margin-top: 10px; padding-top: 10px }
+  .game img { grid-area: 1/1/3/2; border-radius: 9px }
+  .game a { grid-area: 2/2 }
+  .game p { grid-column: 1/-1 }
+  .game .tech { font-size: 13px; margin-top: 3px }
+}
+
+/* Short landscape phones: one-line header and side-by-side projects. */
+@media (orientation: landscape) and (max-height: 540px) {
+  header { padding: calc(4px + env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) 6px max(2vw,env(safe-area-inset-left)) }
+  .brand { font-size: 0; gap: 0 }
+  .brand svg { width: 32px }
+  nav { position: static; transform: none; width: auto; gap: 1.4vw; font-size: clamp(12px,2vw,15px) }
+  header .button { min-height: 38px; padding: 5px 11px; font-size: 13px; gap: 4px }
+  #home, .ready #home { padding-top: 62px }
+  .maker { margin-bottom: 4px }
+  .portrait { width: 46px; border-width: 3px }
+  .maker p, .location { font-size: 13px }
+  h1 { font-size: clamp(24px,4.4vw,36px) }
+  .pitch { font-size: 14px; margin: 4px auto 8px }
+  .items { grid-template-columns: repeat(3,1fr); gap: 12px }
+  ol.items { grid-template-columns: 1fr 1fr }
+  #services .item { display: block }
+  .items + a { font-size: 15px }
+  .billboard { font-size: 14px; --inset: 15px; padding-bottom: 9px }
+  .billboard h2 { font-size: 21px; padding-block: 5px; margin-bottom: 8px }
+  .billboard h3 { font-size: 16px }
+  #projects .billboard { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px }
+  #projects h2 { grid-column: 1/-1 }
+  .game, .game + .game { grid-template-columns: 54px 1fr; grid-template-rows: auto 1fr auto auto; column-gap: 12px; border: 0; margin: 0; padding: 0; align-content: start }
+  .game img { grid-area: 1/1/3/2 }
+  .billboard .game a { grid-area: 2/2; font-size: 13px; white-space: nowrap }
+  .game p { grid-column: 1/-1 }
+  .ready .billboard { width: min(620px,72vw) }
+}
+@media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto } .button { transition: none } }

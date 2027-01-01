@@ -3,112 +3,148 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Rhoel T. Fernando Jr. | Game & Web Developer</title>
+  <title>Websites, Mobile Apps &amp; Games | Rhoel T. Fernando Jr.</title>
+  <meta name="description" content="Need a website, mobile app or game? Rhoel T. Fernando Jr. designs and builds them in Isabela, Philippines. Open for commissions.">
+  <meta name="theme-color" content="#7ccaf8">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Websites, mobile apps and games, built for you">
+  <meta property="og:description" content="Tell me your idea and I’ll build it with you. Open for commissions. Rhoel T. Fernando Jr., Isabela, Philippines.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/mobile.css">
-  <script defer src="vendor/scene.min.js"></script>
-  <script defer src="js/flights.js"></script>
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="js/models.js"></script>
   <script defer src="js/world.js"></script>
-  <script defer src="js/navigation.js"></script>
+  <script defer src="js/trail.js"></script>
 </head>
 <body>
   <canvas id="world" aria-hidden="true"></canvas>
   <header>
-    <a class="brand" href="#home" aria-label="Taro home"><svg viewBox="0 0 18 13" aria-hidden="true">
-      <path fill="currentColor" d="M3 1h12v1h1v2h1v3h1v5h-1v1h-3v-1h-1v-1h-1v-1H6v1H5v1H4v1H1v-1H0V7h1V4h1V2h1z"/>
-      <path fill="white" d="M4 4h1v1h1v1H5v1H4V6H3V5h1zM11 6h2v2h-2zM14 3h2v2h-2z"/>
-    </svg>Taro</a>
+    <a class="brand" href="#home" aria-label="Taro home"><svg viewBox="1 3.5 22 16" fill="none" aria-hidden="true"><path fill="currentColor" d="M7 7.5h10c3 0 4.6 2.4 5.2 5.6.6 3.3.3 5.9-1.7 6.3-1.9.3-3-2.4-4.6-3.9H8.1c-1.6 1.5-2.7 4.2-4.6 3.9-2-.4-2.3-3-1.7-6.3C2.4 9.9 4 7.5 7 7.5Z" transform="translate(0 -1.5)"/><path stroke="#fff" stroke-width="1.7" stroke-linecap="round" d="M8 8.7v3.6M6.2 10.5h3.6"/><circle cx="15" cy="11.7" r="1.15" fill="#fff"/><circle cx="17.3" cy="9.4" r="1.15" fill="#fff"/></svg>Taro</a>
     <nav aria-label="Main">
-      <a href="#home" aria-current="location">Home</a>
-      <a href="#projects">Projects</a>
-      <a href="#achievements">Achievements</a>
-      <a href="#education">Education</a>
+      <a href="#services">Services</a>
+      <a href="#projects">My work</a>
+      <a href="#process">How it works</a>
+      <a href="#about">About</a>
     </nav>
-    <a class="button dark" href="#contact">Contact me <span>↗</span></a>
+    <a class="button dark" href="#contact">Start a project</a>
   </header>
   <main>
     <section id="home">
       <div>
-        <img class="portrait" src="assets/profile.jpg" alt="Rhoel T. Fernando Jr." width="104" height="104">
-        <h1>Rhoel T. Fernando Jr.</h1>
-        <strong>BSIT Student · Web &amp; Mobile Development</strong>
-        <p class="location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 10Q20 15 12 22Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>San Jose, San Pablo, Isabela</p>
+        <div class="maker">
+          <img class="portrait" src="assets/profile.jpg" alt="" width="480" height="480">
+          <p><b>Rhoel T. Fernando Jr.</b><span class="location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 10Q20 15 12 22Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>San Pablo, Isabela</span></p>
+        </div>
+        <h1>I build websites, mobile apps and games.</h1>
+        <p class="pitch">Have an idea for your business or your next game? Tell me about it, and I’ll build it with you.</p>
         <div class="actions">
-          <a class="button dark" href="#projects">View projects <span>↓</span></a>
-          <a class="button" href="https://github.com/sino-si-Taro">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6a4.7 4.7 0 0 1 1.3-3.2c-.2-.3-.6-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.4 4.6 18.4 5 18.4 5c.7 1.7.3 2.9.1 3.2a4.7 4.7 0 0 1 1.3 3.2c0 4.7-2.8 5.7-5.5 6 .5.4.9 1.1.9 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 0"/></svg>GitHub</a>
+          <a class="button dark" href="#contact">Start a project</a>
+          <a class="button" href="#projects">See my work <span>↓</span></a>
         </div>
       </div>
     </section>
-    <!-- Each section is one stop on the trail. Keep the IDs in sync with the header. -->
+    <section id="services">
+      <article class="billboard">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#ffcb5c" d="M12 1.5 14.6 8l6.9.5-5.3 4.5 1.7 6.800L12 16.1l-5.9 3.700L7.8 13 2.5 8.5 9.4 8Z"/></svg>
+          What I can build for you
+        </h2>
+        <div class="items">
+          <div class="item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1.5" y="3" width="21" height="18" rx="3.5" fill="#3d8fc4"/><path fill="#fff" d="M4 9h16v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17Z"/><circle cx="5" cy="6" r="1" fill="#fff"/><circle cx="8" cy="6" r="1" fill="#fff"/><path stroke="#3d8fc4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="m10 11.5-2 2.3 2 2.3m4-4.6 2 2.3-2 2.3"/></svg>
+            <h3>Websites</h3>
+            <p>Sites that look good on any phone or computer, from simple pages to 3D ones like this.</p>
+          </div>
+          <div class="item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="1" width="14" height="22" rx="3.5" fill="#2b8a72"/><rect x="7" y="4" width="10" height="14" rx="1" fill="#fff"/><circle cx="12" cy="20.5" r="1" fill="#fff"/><path stroke="#2b8a72" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m9.5 11 2 2 3.5-4"/></svg>
+            <h3>Mobile apps</h3>
+            <p>Android apps for your team or customers, with maps, offline saving and receipt printing.</p>
+          </div>
+          <div class="item"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#e5603f" d="M7 5h10c3 0 4.6 2.4 5.2 5.6.6 3.3.3 7.4-1.7 7.8-1.9.3-3-2.4-4.6-3.9H8.1c-1.6 1.5-2.7 4.2-4.6 3.9-2-.4-2.3-4.5-1.7-7.8C2.4 7.4 4 5 7 5Z"/><path stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 7.8v4M6 9.8h4"/><circle cx="15" cy="11.2" r="1.2" fill="#fff"/><circle cx="17.5" cy="8.5" r="1.2" fill="#fff"/></svg>
+            <h3>Games</h3>
+            <p>2D and 3D games for Android and Windows, for fun or for learning.</p>
+          </div>
+        </div>
+        <a href="#contact">Ask for a quote →</a>
+        <p class="thought">Got an idea? Let’s build it!</p>
+      </article>
+    </section>
     <section id="projects">
       <article class="billboard">
-        <span class="post" aria-hidden="true"></span>
-        <span class="post" aria-hidden="true"></span>
         <h2>
-          <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffc558" d="M3 3h12v1h1v2h1v3h1v5h-1v1h-3v-1h-1v-1h-1v-1H6v1H5v1H4v1H1v-1H0V9h1V6h1V4h1z"/>
-          <path fill="#193747" d="M4 6h2v1h1v2H6v1H4V9H3V7h1zM11 9h2v2h-2zM14 6h2v2h-2z"/></svg>
-          Projects
+          <svg viewBox="1 2 22 19" fill="none" aria-hidden="true"><path fill="#ffcb5c" d="M7 7.5h10c3 0 4.6 2.4 5.2 5.6.6 3.3.3 5.9-1.7 6.3-1.9.3-3-2.4-4.6-3.9H8.1c-1.6 1.5-2.7 4.2-4.6 3.9-2-.4-2.3-3-1.7-6.3C2.4 9.9 4 7.5 7 7.5Z" transform="translate(0 -1.5)"/><path stroke="#1b544f" stroke-width="1.7" stroke-linecap="round" d="M8 8.7v3.6M6.2 10.5h3.6"/><circle cx="15" cy="11.7" r="1.15" fill="#1b544f"/><circle cx="17.3" cy="9.4" r="1.15" fill="#1b544f"/></svg>
+          Games I’ve made
         </h2>
-        <h3>Doors of Ibanag</h3>
-        <!-- Add a gameplay summary here when available. -->
-        <a aria-label="Ask about Doors of Ibanag" href="mailto:rhoeltfernandojr@gmail.com?subject=Doors%20of%20Ibanag">Ask about this game ↗</a>
-        <h3>Dookie Divers</h3>
-        <p>Take timed jobs, dig for lost items and upgrade your tools. Your first mission is to rescue a missing rubber duck.</p>
-        <a aria-label="Ask about Dookie Divers" href="mailto:rhoeltfernandojr@gmail.com?subject=Dookie%20Divers">Ask about this game ↗</a>
-        <aside class="guide">
-          <img src="assets/guide.svg" width="96" height="136" alt="">
-          <div class="thought">My projects are games, but I can solve real-world problems too.</div>
-        </aside>
+        <div class="game">
+          <img src="assets/doors-of-ibanag.jpg" width="256" height="256" alt="">
+          <h3>Doors of Ibanag</h3>
+          <p>A mobile game that teaches the Ibanag language. Its 15 levels mix quizzes, matching, listening and word scrambles.</p>
+          <p class="tech">Godot 4 · GDScript · Android</p>
+          <a aria-label="Ask about Doors of Ibanag" href="mailto:rhoeltfernandojr@gmail.com?subject=Doors%20of%20Ibanag">Ask about this game ↗</a>
+        </div>
+        <div class="game">
+          <img src="assets/dookie-divers.jpg" width="256" height="256" alt="">
+          <h3>Dookie Divers</h3>
+          <p>Take timed jobs, dig for lost items and upgrade your tools. Your first mission is to rescue a missing rubber duck.</p>
+          <p class="tech">Godot 4 · GDScript · Windows</p>
+          <a aria-label="Ask about Dookie Divers" href="mailto:rhoeltfernandojr@gmail.com?subject=Dookie%20Divers">Ask about this game ↗</a>
+        </div>
       </article>
     </section>
-    <section id="achievements">
+    <section id="app" data-nav="projects">
       <article class="billboard">
-        <span class="post" aria-hidden="true"></span>
-        <span class="post" aria-hidden="true"></span>
         <h2>
-          <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffca56" d="M4 2h10v1h4v5h-1v1h-2v1h-3v1h-2v3h3v2H5v-2h3v-3H6v-1H3V9H1V8H0V3h4z"/>
-          <path fill="#184b48" d="M2 5h2v3H3V7H2zM14 5h2v2h-1v1h-1z"/>
-          <path fill="#fff2b3" d="M6 3h2v5H6z"/></svg>
-          Achievements
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="1.5" width="14" height="21" rx="3" fill="#ffcb5c"/><rect x="7" y="4.5" width="10" height="13.5" rx="1" fill="#1b544f"/><path fill="#fff3cf" d="M12 6.5a3.2 3.2 0 0 0-3.2 3.2c0 2.3 3.2 5.8 3.2 5.8s3.2-3.5 3.2-5.8A3.2 3.2 0 0 0 12 6.5Z"/><circle cx="12" cy="9.7" r="1.2" fill="#1b544f"/><path stroke="#1b544f" stroke-width="1.3" stroke-linecap="round" d="M10.8 20.3h2.400"/></svg>
+          An app for real work
         </h2>
-        <!-- Add individual event titles, dates and credential links here. -->
-        <h3>Cybersecurity contests</h3>
-        <p>I’ve earned certificates through cybersecurity competitions.</p>
-        <h3>Certificate exams</h3>
-        <p>I’ve also earned certificates through exams.</p>
-        <a href="mailto:rhoeltfernandojr@gmail.com?subject=Certificate%20request">Request certificates ↗</a>
+        <div class="game">
+          <img src="assets/gmq-technician.jpg" width="256" height="256" alt="">
+          <h3>GMQ Technician App</h3>
+          <p>An app in development for field technicians at GMQ IT Solutions. It maps their jobs, looks up clients, and handles installation and repair reports. Payments save offline, and receipts print over Bluetooth.</p>
+          <p class="tech">Flutter · Dart · PHP · MariaDB · Android</p>
+          <a aria-label="Ask about the GMQ Technician App" href="mailto:rhoeltfernandojr@gmail.com?subject=GMQ%20Technician%20App">Ask about this app ↗</a>
+        </div>
       </article>
     </section>
-    <section id="education">
+    <section id="process">
       <article class="billboard">
-        <span class="post" aria-hidden="true"></span>
-        <span class="post" aria-hidden="true"></span>
         <h2>
-          <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffce61" d="M8 2h2v1h3v1h2v1h3v2h-2v6h1v2h-3v-2h1V8h-2v1h-3v1H8V9H5V8H3V7H0V5h3V4h2V3h3z"/>
-          <path fill="#e7a238" d="M4 10h2v1h6v-1h1v3h-2v1H6v-1H4z"/></svg>
-          Education
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#ffcb5c" d="M3 3h13l4 3.5-4 3.5H3ZM21 12H8l-4 3.5L8 19h13Z"/><path stroke="#ffcb5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 1.5V3m0 7v2m0 7v3.5"/></svg>
+          How it works
         </h2>
-        <h3>Isabela State University</h3>
-        <p>2023–2027 · BSIT, Web &amp; Mobile Track</p>
-        <h3>Saint Paul Vocational and Industrial High School</h3>
-        <p>2017–2023</p>
-        <h3>San Jose Elementary School</h3>
-        <p>2011–2017</p>
+        <ol class="items">
+          <li class="item"><h3>Tell me your idea</h3><p>What you need, who it’s for and when you need it.</p></li>
+          <li class="item"><h3>Agree on the plan</h3><p>We settle the features, price and schedule before I start.</p></li>
+          <li class="item"><h3>Try it as it grows</h3><p>You test working versions and tell me what to change.</p></li>
+          <li class="item"><h3>Launch it</h3><p>I hand over the finished project and help you release it.</p></li>
+        </ol>
+      </article>
+    </section>
+    <section id="about">
+      <article class="billboard">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="5" fill="#ffcb5c"/><path fill="#ffcb5c" d="M2.5 22c.5-5.5 4.5-8 9.5-8s9 2.5 9.5 8Z"/></svg>
+          Who you’ll work with
+        </h2>
+        <h3>Hi, I’m Rhoel.</h3>
+        <p>I’m a BSIT student on the Web &amp; Mobile track at Isabela State University (2023–2027). You’ll talk directly to me, the person building your project.</p>
+        <h3>Security in mind</h3>
+        <p>I’ve earned certificates through cybersecurity competitions and exams.</p>
+        <p class="row"><a href="mailto:rhoeltfernandojr@gmail.com?subject=Certificate%20request">Request certificates ↗</a> <a href="https://github.com/sino-si-Taro">See my GitHub ↗</a></p>
       </article>
     </section>
     <section id="contact">
       <article class="billboard">
-        <span class="post" aria-hidden="true"></span>
-        <span class="post" aria-hidden="true"></span>
         <h2>
-          <svg viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffca56" d="M1 3h16v11H1z"/>
-          <path fill="#184b48" d="M1 4h2v1h2v1h2v1h4V6h2V5h2V4h2v2h-2v1h-2v1h-2v1H7V8H5V7H3V6H1z"/></svg>
-          Contact me
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="3" fill="#ffcb5c"/><path stroke="#1b544f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="m5 8.5 7 5 7-5"/></svg>
+          Start your project
         </h2>
-        <a href="mailto:rhoeltfernandojr@gmail.com">rhoeltfernandojr@gmail.com</a>
-        <p><a href="https://github.com/sino-si-Taro">GitHub ↗</a> &nbsp; <a href="https://www.instagram.com/si_taro_who?hvrq=OXY4azB6N3E2cW41">Instagram ↗</a></p>
-        <a href="#home">Back to top ↑</a>
+        <h3>What do you need?</h3>
+        <p class="choices">
+          <a class="button dark" href="mailto:rhoeltfernandojr@gmail.com?subject=New%20project%3A%20website&amp;body=Hi%20Rhoel%2C%0D%0A%0D%0AI%20need%20a%20website.%0D%0A%0D%0AWhat%20it%20should%20do%3A%0D%0AWho%20it%20is%20for%3A%0D%0AWhen%20I%20need%20it%3A%0D%0AMy%20budget%3A%0D%0A">A website</a>
+          <a class="button dark" href="mailto:rhoeltfernandojr@gmail.com?subject=New%20project%3A%20mobile%20app&amp;body=Hi%20Rhoel%2C%0D%0A%0D%0AI%20need%20a%20mobile%20app.%0D%0A%0D%0AWhat%20it%20should%20do%3A%0D%0AWho%20it%20is%20for%3A%0D%0AWhen%20I%20need%20it%3A%0D%0AMy%20budget%3A%0D%0A">A mobile app</a>
+          <a class="button dark" href="mailto:rhoeltfernandojr@gmail.com?subject=New%20project%3A%20game&amp;body=Hi%20Rhoel%2C%0D%0A%0D%0AI%20need%20a%20game.%0D%0A%0D%0AWhat%20it%20should%20do%3A%0D%0AWho%20it%20is%20for%3A%0D%0AWhen%20I%20need%20it%3A%0D%0AMy%20budget%3A%0D%0A">A game</a>
+        </p>
+        <p>Or write to me at <a href="mailto:rhoeltfernandojr@gmail.com">rhoeltfernandojr@gmail.com</a></p>
+        <p class="row"><a href="https://www.instagram.com/si_taro_who?hvrq=OXY4azB6N3E2cW41">Instagram ↗</a> <a href="#home">Back to top ↑</a></p>
       </article>
     </section>
   </main>
