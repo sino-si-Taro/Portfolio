@@ -13,11 +13,13 @@ Open index.html directly, or run `python3 -m http.server 8000` in this folder an
 - Enquiry buttons: the mailto links in the #contact section open an email with a short form already filled in.
 - Plane banners: the messages array in js/world.js.
 
+After changing a css or js file, raise the ?v= number in index.html so phones fetch the new copy.
+
 ## How it works
 
 - js/models.js builds every prop (trees, cottage, plane, guide) from simple solids. There are no model files.
 - js/world.js holds the light, terrain, planting and ambient motion. Sign positions are in signSpots, as [distance, side], one for each section after Home.
-- js/trail.js moves the camera with the native page scroll. It places the real HTML signs in the scene with the camera's matrix. The canvas is above them and has a clear window for each sign, so links stay clickable and nearer objects can still overlap a sign.
+- js/trail.js moves the camera with the native page scroll. It places the real HTML signs in the scene with the camera's matrix. The canvas is above them. Distant and passing signs are pictures of the HTML; the sign you stop at opens a clear window to the real thing. This keeps memory use low enough for phones and in-app browsers.
 - vendor/three.min.js is a bundle of the Three.js r169 classes the site uses.
 
 Without WebGL the page is a plain column of signs. With reduced motion turned on, the camera moves straight from stop to stop and nothing else animates. Resolution drops automatically on slow devices.

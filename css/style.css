@@ -8,7 +8,10 @@
   text-size-adjust: 100%;
 }
 * { box-sizing: border-box }
-body { margin: 0; background: linear-gradient(#7ccaf8, #d3ecfa 58%) fixed }
+html { background: #d3ecfa }
+body { margin: 0 }
+/* One screen of sky. A fixed background would repaint the whole page height. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: 100lvh; z-index: -1; background: linear-gradient(#7ccaf8, #d3ecfa 58%) }
 a { color: inherit; text-decoration: none; font-weight: 650; touch-action: manipulation }
 :focus-visible { outline: 3px solid #b33d11; outline-offset: 5px; border-radius: 4px }
 header, nav, .brand, .actions, .location, .button {
@@ -161,8 +164,8 @@ li.item::before {
   left: 0;
   width: min(600px,86vw);
   transform-origin: 0 0;
-  visibility: hidden;
-  will-change: transform;
+  opacity: 0;
+  pointer-events: none;
 }
 .ready #contact .billboard { width: min(480px,86vw) }
 .ready .thought { position: fixed; top: 0; left: 0; z-index: 11; opacity: 0; pointer-events: none; transform-origin: 0 50% }

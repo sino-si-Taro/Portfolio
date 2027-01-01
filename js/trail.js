@@ -12,19 +12,102 @@
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const slope = Math.tan(camera.fov*Math.PI/360);
 
-  // The canvas lies above the signs. This material clears it to transparent
-  // so the HTML face shows through, while anything nearer still covers it.
-  const windowPane = new THREE.ShaderMaterial({
+  const coarse = matchMedia('(pointer: coarse)').matches;
+
+  // Each sign has two faces. From a distance and on the move it is a picture
+  // in the scene, which costs the browser nothing extra. Once the camera
+  // stops, the picture turns transparent and the real HTML behind it shows.
+  // Phones run out of memory if every sign is a live, scaled page layer.
+  const faceMaterial = () => new THREE.ShaderMaterial({
     blending:THREE.NoBlending,
-    uniforms:{haze:{value:new THREE.Color(world.HAZE).convertLinearToSRGB()}},
-    vertexShader:'varying float d; void main(){ vec4 p = modelViewMatrix*vec4(position,1.); d = -p.z; gl_Position = projectionMatrix*p; }',
-    fragmentShader:'uniform vec3 haze; varying float d; void main(){ float f = smoothstep(32.,125.,d); gl_FragColor = vec4(haze*f,f); }'
+    uniforms:{haze:{value:new THREE.Color(world.HAZE).convertLinearToSRGB()},picture:{value:null},open:{value:0}},
+    vertexShader:'varying float d; varying vec2 at; void main(){ at = uv; vec4 p = modelViewMatrix*vec4(position,1.); d = -p.z; gl_Position = projectionMatrix*p; }',
+    fragmentShader:`uniform vec3 haze; uniform sampler2D picture; uniform float open; varying float d; varying vec2 at;
+      void main(){ float f = smoothstep(32.,125.,d);
+        gl_FragColor = open>.5 ? vec4(0.) : vec4(mix(texture2D(picture,at).rgb,haze,f),1.); }`
   });
+
+  // Copy the laid-out HTML into a picture, word by word.
+  function paintFace(sign) {
+    const {board} = sign, sharp = 2;
+    const art = document.createElement('canvas'), pen = art.getContext('2d');
+    art.width = board.offsetWidth*sharp;
+    art.height = board.offsetHeight*sharp;
+    board.style.transform = 'none';
+    const base = board.getBoundingClientRect();
+    const spot = r => [r.left-base.left,r.top-base.top,r.width,r.height];
+    const pictures = [];
+    pen.scale(sharp,sharp);
+    pen.fillStyle = '#fffaec';
+    pen.fillRect(0,0,base.width,base.height);
+    for (const el of board.querySelectorAll('*')) {
+      const [x,y,w,h] = spot(el.getBoundingClientRect()), look = getComputedStyle(el);
+      if (el.closest('.thought')) continue;
+      if (el.matches('h2')) {
+        const fill = pen.createLinearGradient(0,y,0,y+h);
+        fill.addColorStop(0,'#256d66'); fill.addColorStop(1,'#1b544f');
+        pen.fillStyle = fill; pen.fillRect(x,y,w,h);
+      } else if (el.matches('.button')) {
+        pen.fillStyle = look.backgroundColor;
+        pen.beginPath(); pen.roundRect(x,y,w,h+3,14); pen.fill();
+      } else if (el.matches('li')) {
+        const size = innerWidth<=600 ? 38 : 46;
+        pen.fillStyle = '#ffcb5c';
+        pen.beginPath(); pen.arc(x+size/2,y+size/2,size/2,0,7); pen.fill();
+        pen.fillStyle = '#1b544f'; pen.font = '800 22px "Segoe UI", Arial, sans-serif';
+        pen.textAlign = 'center'; pen.textBaseline = 'middle';
+        pen.fillText([...el.parentNode.children].indexOf(el)+1,x+size/2,y+size/2+1);
+        pen.textAlign = 'left'; pen.textBaseline = 'alphabetic';
+      } else if (el.matches('img')) {
+        pen.fillStyle = '#a9cfe6'; pen.fillRect(x,y,w,h);
+        // Files opened straight from disk may not be copied into a canvas.
+        if (location.protocol!=='file:') pictures.push([el.src,x,y,w,h]);
+      } else if (el.matches('svg')) {
+        const copy = el.cloneNode(true);
+        copy.setAttribute('xmlns','http://www.w3.org/2000/svg');
+        copy.setAttribute('width',w*sharp); copy.setAttribute('height',h*sharp);
+        pictures.push(['data:image/svg+xml,'+encodeURIComponent(copy.outerHTML),x,y,w,h]);
+      }
+      if (parseFloat(look.borderTopWidth) && !el.matches('.button')) {
+        pen.fillStyle = look.borderTopColor; pen.fillRect(x,y,w,1);
+      }
+    }
+    const words = document.createTreeWalker(board,NodeFilter.SHOW_TEXT), range = document.createRange();
+    for (let node; (node = words.nextNode());) {
+      const parent = node.parentElement;
+      if (parent.closest('.thought,svg')) continue;
+      const look = getComputedStyle(parent);
+      pen.font = `${look.fontWeight} ${look.fontSize} ${look.fontFamily}`;
+      pen.letterSpacing = look.letterSpacing==='normal' ? '0px' : look.letterSpacing;
+      pen.fillStyle = look.color;
+      for (const {0:word,index} of node.data.matchAll(/\S+/g)) {
+        range.setStart(node,index); range.setEnd(node,index+word.length);
+        const [x,y,w,h] = spot(range.getBoundingClientRect());
+        const m = pen.measureText(word);
+        const line = y+(h-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent;
+        pen.fillText(word,x,line);
+        if (parent.matches('a:not(.button)')) pen.fillRect(x,line+4,w+4,1);
+      }
+    }
+    const {uniforms} = sign.face3d;
+    uniforms.picture.value?.dispose();
+    const map = uniforms.picture.value = new THREE.CanvasTexture(art);
+    map.anisotropy = 4;
+    for (const [src,x,y,w,h] of pictures) {
+      const image = new Image();
+      image.onload = () => {
+        pen.drawImage(image,x,y,w,h);
+        map.needsUpdate = true;
+        if (reduced.matches && current!==undefined) draw(0);
+      };
+      image.src = src;
+    }
+  }
 
   const signs = sections.slice(1).map((section,i) => {
     const group = new THREE.Group();
     scene.add(group);
-    return {section,board:section.querySelector('.billboard'),group,spot:signSpots[i][0],side:signSpots[i][1]};
+    return {section,board:section.querySelector('.billboard'),group,face3d:faceMaterial(),open:0,spot:signSpots[i][0],side:signSpots[i][1]};
   });
 
   let W,H,view,stops = [],homePose,homeBottom,navBottom,signFoot;
@@ -51,7 +134,7 @@
         part(valley.ball(.26,12),'#a9b4bb',{at:[x-.16,0,-.2],size:[1,.6,1]}),
         part(valley.ball(.2,12),'#c0c9ce',{at:[x+.19,0,-.14],size:[1,.6,1]}));
     }
-    sign.group.add(world.solid(merge(parts)),new THREE.Mesh(new THREE.PlaneGeometry(w,h),windowPane));
+    sign.group.add(world.solid(merge(parts)),new THREE.Mesh(new THREE.PlaneGeometry(w,h),sign.face3d));
     sign.group.children[1].position.set(0,middle,.02);
   }
 
@@ -86,6 +169,7 @@
       const offset = gateway ? 0 : side*(w/2+1.35+(wide ? .75 : .45)+(roomy ? .7 : 0));
       const x = pathX(gateway ? world.END : spot)+offset, y = ground(x,spot)-.02;
       buildSign(sign,w,h,post);
+      paintFace(sign);
       group.position.set(x,y,spot);
       group.updateMatrixWorld();
       // Corner of the HTML face, with CSS pixels running right and down.
@@ -141,19 +225,25 @@
   }
 
   const matrix = new THREE.Matrix4(), viewport = new THREE.Matrix4(), point = new THREE.Vector3();
-  function placeSigns(s) {
+  function placeSigns(s,moving) {
     viewport.set(W/2,0,0,W/2, 0,-H/2,0,H/2, 0,0,1,0, 0,0,0,1);
     for (const [i,sign] of signs.entries()) {
-      const depth = camera.position.z-sign.spot;
       const {board} = sign;
-      const shown = depth>.9;
-      board.style.visibility = shown ? 'visible' : 'hidden';
-      board.style.pointerEvents = Math.abs(s-i-1)<.3 ? 'auto' : 'none';
+      const shown = !moving && Math.abs(s-i-1)<.1;
+      // Give the browser a few frames to paint before opening the picture.
+      sign.open = shown ? sign.open+1 : 0;
+      sign.face3d.uniforms.open.value = sign.open>4 || (shown && reduced.matches) ? 1 : 0;
+      if (shown!==sign.shown) {
+        sign.shown = shown;
+        // Hidden signs keep their place in the tab order but are not layers.
+        board.style.opacity = shown ? 1 : 0;
+        board.style.pointerEvents = shown ? 'auto' : 'none';
+        if (!shown) board.style.transform = 'none';
+      }
       if (!shown) continue;
       matrix.copy(viewport).multiply(camera.projectionMatrix).multiply(camera.matrixWorldInverse).multiply(sign.face);
       const e = matrix.elements, w = e[15];
       board.style.transform = 'matrix3d('+Array.from(e,v => (v/w).toFixed(9)).join()+')';
-      board.style.zIndex = signs.length-i;
     }
     // The thought floats beside the guide's head once the sign is readable.
     // Skip it when there is no room below the text.
@@ -171,7 +261,7 @@
     }
   }
 
-  let current, last = 0, elapsed = 0, frame, quality = matchMedia('(pointer: coarse)').matches ? 1.75 : 2;
+  let current, last = 0, elapsed = 0, frame, quality = coarse ? 1.5 : 2;
   const mouse = {x:0,y:0,sx:0,sy:0};
   function draw(step) {
     const target = progress();
@@ -188,7 +278,7 @@
     camera.updateMatrixWorld();
     home.style.opacity = 1-ease((scrollY/view-.12)/.3);
     home.style.visibility = scrollY>view*.45 ? 'hidden' : 'visible';
-    placeSigns(current);
+    placeSigns(current,Math.abs(target-current)>.03);
     // Fly below the introduction, then in the open sky under the nav.
     const low = Math.min(.9,(homeBottom+44)/H), high = (navBottom+30)/H;
     world.animate(elapsed,low+(high-low)*ease(current*1.6));
